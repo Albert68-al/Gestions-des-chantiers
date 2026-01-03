@@ -1,0 +1,105 @@
+@baseUrl = http://127.0.0.1:8000
+@email = admin@constructpro.com
+@password = Password123!
+
+### 1. Register a new Admin User (Optional if already exists)
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "nom": "Admin User",
+    "password": "{{password}}",
+    "role": "admin",
+    "is_active": true
+}
+
+### 2. Login to get Access Token
+# @name login
+POST {{baseUrl}}/token
+Content-Type: application/x-www-form-urlencoded
+
+username={{email}}&password={{password}}
+
+###
+@authToken = {{login.response.body.access_token}}
+
+### 3. Get Current User Profile
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+
+### 4. Create a Construction Site (Chantier)
+# @name createChantier
+POST {{baseUrl}}/chantiers/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "nom": "Résidence Horizon",
+    "localisation": "Paris, 15ème",
+    "budget_total": 500000,
+    "date_debut": "2024-01-01T08:00:00",
+    "statut": "en_cours"
+}
+
+###
+@chantierId = {{createChantier.response.body.id}}
+
+### 5. List all Chantiers
+GET {{baseUrl}}/chantiers/
+Authorization: Bearer {{authToken}}
+
+### 6. Create a Task (Tache)
+POST {{baseUrl}}/taches/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "titre": "Fondations et Gros Œuvre",
+    "description": "Coulage de la dalle principale",
+    "chantier_id": {{chantierId}},
+    "statut": "en_cours"
+}
+
+### 7. Add an Expense (Depense)
+POST {{baseUrl}}/depenses/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "montant": 12500.50,
+    "description": "Achat de béton et ferraillage",
+    "categorie": "Matériaux",
+    "chantier_id": {{chantierId}}
+}
+
+### 8. Get Chantier Statistics (KPIs)
+GET {{baseUrl}}/depenses/chantier/{{chantierId}}/stats
+Authorization: Bearer {{authToken}}
+
+### 9. Add Material to Inventory
+POST {{baseUrl}}/materiels/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "nom": "Pelle hydraulique CAT 320",
+    "type": "Engin",
+    "etat": "bon",
+    "chantier_id": {{chantierId}}
+}
+
+### 10. Create a Daily Report (Rapport)
+POST {{baseUrl}}/rapports/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "contenu": "Point météo favorable. Les équipes ont terminé le coffrage du mur Est. Livraison de béton prévue demain matin.",
+    "chantier_id": {{chantierId}},
+    "photos": []
+}
+
+### 11. Get Dashboard Global Stats
+GET {{baseUrl}}/dashboard/stats
+Authorization: Bearer {{authToken}}

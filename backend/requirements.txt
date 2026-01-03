@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+pymysql
+python-dotenv
+passlib[bcrypt]
+python-jose[cryptography]
+python-multipart
+pydantic-settings
+requests
+pandas
+openpyxl
+bcrypt==3.2.2

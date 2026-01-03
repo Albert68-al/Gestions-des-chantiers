@@ -1,0 +1,54 @@
+name: Backend smoke tests
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+  pull_request:
+    paths:
+      - 'backend/**'
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start backend (sqlite)
+        working-directory: ./backend
+        env:
+          DATABASE_URL: "sqlite:///./test.db"
+          SECRET_KEY: "ci_test_secret"
+        run: |
+          . .venv/bin/activate
+          # start uvicorn in background
+          nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > uvicorn.log 2>&1 &
+          # wait for server to be ready
+          for i in {1..20}; do
+            if curl -sS http://127.0.0.1:8000/ > /dev/null; then
+              echo "server up"
+              break
+            fi
+            echo "waiting for server..."
+            sleep 1
+          done
+
+      - name: Run smoke test
+        working-directory: ./backend
+        run: |
+          . .venv/bin/activate
+          python scripts/smoke_test.py
